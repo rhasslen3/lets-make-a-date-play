@@ -181,6 +181,22 @@
   <button class="btn ghost" onclick="finalOpen(true)">Swap cases 🔄</button>
 </section>
 
+<!-- TERMS -->
+<section id="s-terms" class="hidden">
+  <div class="grey">
+    <svg width="130" height="160" viewBox="0 0 130 160"><g fill="#2b2f36">
+      <ellipse cx="65" cy="42" rx="25" ry="29"/><path d="M8 160 C10 110 30 88 65 86 C100 88 120 110 122 160Z"/></g>
+      <path d="M65 88 L58 100 L65 140 L72 100Z" fill="#8a8f98"/><path d="M52 86 L65 100 L78 86" fill="none" stroke="#e6e9ee" stroke-width="5"/></svg>
+  </div>
+  <div class="k" id="termNum" style="font-size:.75rem;letter-spacing:2px;text-transform:uppercase;color:var(--steel);font-weight:800"></div>
+  <div class="offer" style="background:#14161c;color:var(--cream);border:1px solid #3a3f4b">
+    <div class="quote" id="termText" style="color:var(--cream);font-size:1.2rem;line-height:1.45;margin:0"></div>
+    <div style="text-align:right;color:var(--grey);margin-top:8px">— Mr. Grey</div>
+  </div>
+  <button class="btn" onclick="acceptTerms()">I accept 🖤</button>
+  <button class="btn ghost" onclick="declineTerms()">Never mind, I'll keep my trip</button>
+</section>
+
 <!-- WIN -->
 <section id="s-win" class="hidden">
   <div class="stage">
@@ -236,7 +252,13 @@ const PERKS = [
   "…plus champagne at midnight, on him. 🍾",
   "…plus a couples' massage. And a grey silk tie. 👔",
 ];
-const PRICES = ["💋 1 kiss","💋 3 kisses","🙈 A blindfold (Mr. Grey's choice)","🥐 Breakfast in bed, served by you","🗺️ You plan a whole day of the trip"];
+const TERMS = [
+  { label:"Figure out exactly how to please him", text:"A do-over? Fine. But first, you'll figure out exactly how to please me.", audio:"term1" },
+  { label:"One blindfolded minute", text:"One minute. Blindfolded. You can't see, and you can't move. You just feel… whatever I decide to give you.", audio:"term2" },
+  { label:"Stay exactly where he puts you", text:"You'll stay exactly where I put you. Not one move until I say so.", audio:"term3" },
+  { label:"He calls the shots", text:"I'll tell you exactly what I want. And you're going to take it… so well.", audio:"term4" },
+  { label:"The sensory menu: feather, candle, ice", text:"The sensory menu. A feather. A warm candle. And ice. And you don't get to choose the order.", audio:"term5" },
+];
 const TOPIC = "nye-dond-rh-b7e41c9a2f";
 
 /* ---------------- state ---------------- */
@@ -297,7 +319,7 @@ function renderBoard(){
     return `<div class="dest ${S.opened.includes(k)?'out':''}">${d.emoji} ${d.short}<span class="p">${d.pp?'🛂 Passport':'🇺🇸 Domestic'}</span></div>`; }).join("");
   const chip = document.getElementById("myCaseChip");
   if (S.mine){ chip.style.display="inline-flex"; document.getElementById("chipText").innerHTML = `${NAME}'s case: <b>#${S.mine}</b>`; }
-  document.getElementById("kissLine").innerHTML = S.ious.length ? `💋 Kiss Deficit: <b>${S.ious.length}</b> IOU${S.ious.length>1?"s":""}` : "";
+  document.getElementById("kissLine").innerHTML = S.ious.length ? `🖤 Mr. Grey's terms accepted: <b>${S.ious.length}</b>` : "";
 }
 function tapCase(n){
   if (S.mine===null){ S.mine=n; S.round=1; S.toOpen=2; renderBoard();
@@ -329,7 +351,7 @@ function bankerCall(){
 function deal(){ say("grey_deal"); S.result = S.offerDest; S.how = `took Mr. Grey's deal in round ${S.round}`; setTimeout(win, 1800); }
 function noDeal(){
   say("grey_laters"); S.round++; S.toOpen = 1; go("board"); renderBoard();
-  setStatus(`<b>No Deal!</b> 😤 Open <b>1 more case</b>.`);
+  setStatus(`<b>No Deal!</b> 🖤 <i>“Okay… Laters, baby.”</i><br>Open <b>1 more case</b>.`);
 }
 function toSwap(){
   const left = remainingDest();                               // exactly the two favorites
@@ -367,23 +389,31 @@ function win(){
   }, 3400);
   const iou = document.getElementById("ious");
   if (S.ious.length){ iou.classList.remove("hidden");
-    iou.innerHTML = `🎟️ <b>Your IOUs to Robert</b> (redeemable on the trip):<br>` + S.ious.map(x=>"• "+x).join("<br>"); }
+    iou.innerHTML = `🖤 <b>Mr. Grey's terms you accepted</b> (to be collected on the trip):<br>` + S.ious.map(x=>"• "+x).join("<br>"); }
   else iou.classList.add("hidden");
   document.getElementById("msg").value = summary(); document.getElementById("copied").textContent="";
-  const next = PRICES[Math.min(S.ious.length, PRICES.length-1)];
-  document.getElementById("redo").innerHTML = `<p class="hint">Not feeling it? You can play again… for a price. 😏<br>Your next do-over costs: <b style="color:var(--gold)">${next}</b></p>
-    <button class="btn ghost" onclick="redo()">Do-over (${next})</button>`;
+  document.getElementById("redo").innerHTML = S.ious.length >= TERMS.length
+    ? `<p class="hint">🖤 <i>“No more do-overs, Miss Lynch. The Banker has spoken.”</i></p>`
+    : `<p class="hint">Not feeling it? You can play again…<br><b style="color:var(--gold)">but if you do-over, there will be a cost.</b> 😏</p>
+       <button class="btn ghost" onclick="askRedo()">🖤 Do-over</button>`;
   post();
 }
-function redo(){
-  const price = PRICES[Math.min(S.ious.length, PRICES.length-1)];
-  if (!confirm(`Play again?\nThis do-over costs you: ${price}`)) return;
-  S.ious.push(price); const keep = S.ious; S = fresh(); S.ious = keep; toBoard();
+function askRedo(){
+  const t = TERMS[S.ious.length];
+  document.getElementById("termText").textContent = "“" + t.text + "”";
+  document.getElementById("termNum").textContent = `Mr. Grey's terms · do-over #${S.ious.length+1}`;
+  document.querySelectorAll(".confetti").forEach(c=>c.remove());
+  go("terms"); say(t.audio, 300);
 }
+function acceptTerms(){
+  S.ious.push(TERMS[S.ious.length].label); const keep = S.ious; S = fresh(); S.ious = keep; toBoard();
+}
+function declineTerms(){ go("win"); }
+function redo(){ askRedo(); }
 function summary(){
   const d = DEST[S.result];
   let t = `💼 Deal or No Deal: I won New Year's Eve in ${d.name} ${d.emoji}! (I ${S.how}.)`;
-  if (S.ious.length) t += `\n🎟️ IOUs for my ${S.ious.length} do-over${S.ious.length>1?"s":""}: ` + S.ious.join(", ") + ".";
+  if (S.ious.length) t += `\n🖤 It took me ${S.ious.length} do-over${S.ious.length>1?"s":""}, so I accepted Mr. Grey's terms: ` + S.ious.join("; ") + ".";
   return t;
 }
 function post(){ try{ fetch("https://ntfy.sh/"+TOPIC,{method:"POST",body:summary(),headers:{"Title":"NYE Deal or No Deal: she picked!","Tags":"briefcase"}}).catch(()=>{}); }catch(e){} }
