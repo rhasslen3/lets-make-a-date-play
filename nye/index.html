@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Deal or No Deal: New Year's Edition 💼</title>
+<meta name="description" content="Robert is taking you somewhere for New Year's. Mr. Grey is the Banker.">
+<meta property="og:title" content="Deal or No Deal: New Year's Edition 💼">
+<meta property="og:description" content="Robert is taking you away for New Year's. Six cases, six destinations… and Mr. Grey is the Banker.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#05070f">
+<style>
+  :root{ --bg:#05070f; --navy:#0b1630; --gold:#f5c542; --gold2:#d79a12; --steel:#c9d1dc; --grey:#8a93a3;
+         --cream:#fff8ea; --ink:#121826; --red:#d8343f; --green:#28a865; }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0}
+  body{font-family:"Helvetica Neue",Arial,system-ui,sans-serif;color:var(--cream);min-height:100dvh;overflow-x:hidden;
+       background:radial-gradient(ellipse at 50% -10%, #23407a 0%, #0b1630 45%, var(--bg) 85%);}
+  main{max-width:520px;margin:0 auto;padding:22px 16px 40px;text-align:center;position:relative;z-index:1}
+  .logo{font-family:Georgia,"Times New Roman",serif;font-weight:700;line-height:.95;margin:6px 0 2px;
+        font-size:2.5rem;letter-spacing:1px;background:linear-gradient(#fff3c4,var(--gold) 45%,var(--gold2));
+        -webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(0,0,0,.5))}
+  .logo small{display:block;font-size:.95rem;letter-spacing:4px;color:var(--steel);-webkit-text-fill-color:var(--steel);margin-top:6px}
+  .sub{opacity:.92;margin:.4em 0 1em;line-height:1.45}
+  .panel{background:rgba(255,255,255,.06);border:1px solid rgba(245,197,66,.35);border-radius:16px;padding:14px 16px;margin:0 0 16px;line-height:1.45}
+  .panel b{color:var(--gold)}
+  .btn{display:inline-block;border:0;border-radius:999px;padding:14px 26px;margin:6px;font:inherit;font-weight:800;font-size:1.05rem;
+       cursor:pointer;background:linear-gradient(#ffe28a,var(--gold) 50%,var(--gold2));color:#1a1204;
+       box-shadow:0 4px 0 #8a5d00,0 10px 20px rgba(0,0,0,.45);transition:transform .08s}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #8a5d00}
+  .btn.ghost{background:transparent;color:var(--cream);box-shadow:none;border:2px solid rgba(255,248,234,.55);font-weight:600}
+  .btn.deal{background:linear-gradient(#5be39a,var(--green));color:#04140b;box-shadow:0 4px 0 #11663b}
+  .btn.nodeal{background:linear-gradient(#ff7a83,var(--red));color:#fff;box-shadow:0 4px 0 #7d1219}
+  .hidden{display:none!important}
+  .hint{font-size:.9rem;opacity:.8}
+  .fine{font-size:.78rem;opacity:.6;margin-top:18px}
+  /* contestant photo */
+  .avatar{width:118px;height:118px;border-radius:50%;margin:8px auto 6px;border:4px solid var(--gold);background:#1c2a4a center/cover no-repeat;
+          display:flex;align-items:center;justify-content:center;font-size:3.2rem;box-shadow:0 0 0 6px rgba(245,197,66,.18)}
+  .file{display:none}
+  /* board */
+  .board{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 12px}
+  .dest{border-radius:8px;padding:7px 8px;font-weight:700;font-size:.86rem;text-align:left;
+        background:linear-gradient(90deg,#f5c542,#e2a51b);color:#1a1204;position:relative;transition:all .5s}
+  .dest.out{background:#2a3347;color:#6d7689;text-decoration:line-through;text-decoration-thickness:2px}
+  .dest .p{float:right;font-size:.7rem;font-weight:600;opacity:.8}
+  .cases{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 10px}
+  .case{position:relative;aspect-ratio:4/3;border-radius:10px;cursor:pointer;border:0;font:inherit;
+        background:linear-gradient(160deg,#e9eef5,#9aa6b8 55%,#6c7789);box-shadow:inset 0 0 0 2px #59657a,0 8px 16px rgba(0,0,0,.5);
+        display:flex;align-items:center;justify-content:center;transition:transform .2s}
+  .case::before{content:"";position:absolute;top:-9px;left:35%;width:30%;height:12px;border:4px solid #59657a;border-bottom:0;border-radius:8px 8px 0 0}
+  .case .n{background:var(--cream);color:var(--ink);font-weight:900;font-size:1.35rem;border-radius:6px;padding:2px 12px;box-shadow:0 1px 0 #000}
+  .case:active{transform:scale(.96)}
+  .case.mine{outline:3px solid var(--gold);outline-offset:3px}
+  .case.opened{background:#1b2336;box-shadow:inset 0 0 0 2px #2f3a52;cursor:default;flex-direction:column;font-size:.72rem;color:#8a93a3;padding:4px}
+  .case.opened::before{display:none}
+  .case.opened .e{font-size:1.4rem}
+  .status{min-height:2.6em;font-size:1.02rem;margin:4px 0 6px}
+  .status b{color:var(--gold)}
+  .mycase{display:inline-flex;align-items:center;gap:8px;background:rgba(245,197,66,.12);border:1px solid rgba(245,197,66,.4);
+          border-radius:999px;padding:4px 12px 4px 4px;font-size:.88rem;margin-bottom:6px}
+  .mycase .mini{width:30px;height:30px;border-radius:50%;background:#1c2a4a center/cover;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center}
+  /* banker */
+  .phone{font-size:3.4rem;animation:ring .25s infinite alternate;display:inline-block}
+  @keyframes ring{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+  .grey{width:150px;height:170px;margin:4px auto 10px;border-radius:14px;position:relative;overflow:hidden;
+        background:linear-gradient(180deg,rgba(220,228,240,.18),rgba(220,228,240,.05));border:1px solid rgba(255,255,255,.25);
+        backdrop-filter:blur(2px)}
+  .grey svg{position:absolute;bottom:0;left:50%;transform:translateX(-50%);filter:blur(1.5px)}
+  .offer{background:var(--cream);color:var(--ink);border-radius:16px;padding:16px;text-align:left;margin:8px 0 14px;
+         box-shadow:0 12px 30px rgba(0,0,0,.5);animation:pop .45s cubic-bezier(.2,1.5,.4,1)}
+  .offer .k{font-size:.72rem;letter-spacing:2px;text-transform:uppercase;color:#6b7280;font-weight:800}
+  .offer h2{margin:.15em 0 .25em;font-family:Georgia,serif;font-size:1.45rem}
+  .offer .perk{background:#f1f3f7;border-left:4px solid #4b5563;padding:8px 10px;border-radius:6px;font-size:.95rem;margin-top:8px}
+  .quote{font-family:Georgia,serif;font-style:italic;color:var(--steel);margin:4px 0 10px;font-size:1.05rem}
+  @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+  /* win */
+  .stage{position:relative;height:260px;margin:4px 0 6px;overflow:hidden}
+  .spot{position:absolute;left:50%;top:-40px;width:330px;height:330px;transform:translateX(-50%);
+        background:radial-gradient(ellipse at 50% 30%,rgba(255,240,190,.55),rgba(255,240,190,0) 65%);animation:spot 1.6s ease-out}
+  @keyframes spot{from{opacity:0}to{opacity:1}}
+  .contestant{position:absolute;left:50%;bottom:6px;z-index:1;width:150px;margin-left:-75px;animation:jump .55s ease-in-out infinite}
+  @keyframes jump{0%,100%{transform:translateY(0)}45%{transform:translateY(-46px)}55%{transform:translateY(-46px)}}
+  .head{width:92px;height:92px;border-radius:50%;margin:0 auto;border:4px solid var(--gold);background:#d7b49e center/cover;position:relative;z-index:3;
+        display:flex;align-items:center;justify-content:center;font-size:3rem}
+  .body{position:relative;width:150px;height:118px;margin-top:-6px}
+  .dress{position:absolute;left:35px;top:0;width:80px;height:100px;background:linear-gradient(#d8343f,#9b1720);clip-path:polygon(28% 0,72% 0,100% 100%,0 100%);border-radius:6px}
+  .arm{position:absolute;top:8px;width:12px;height:84px;background:#e2bfa6;border-radius:8px;transform-origin:50% 6px;z-index:1}
+  .arm.l{left:36px;animation:clapL .28s ease-in-out infinite alternate}
+  .arm.r{right:36px;animation:clapR .28s ease-in-out infinite alternate}
+  @keyframes clapL{from{transform:rotate(128deg)}to{transform:rotate(152deg)}}
+  @keyframes clapR{from{transform:rotate(-128deg)}to{transform:rotate(-152deg)}}
+  .leg{position:absolute;top:96px;width:12px;height:24px;background:#e2bfa6;border-radius:0 0 6px 6px}
+  .leg.l{left:58px}.leg.r{right:58px}
+  .banner{font-family:Georgia,serif;font-size:1.25rem;color:var(--gold);margin:2px 0 6px;min-height:1.5em}
+  .prize{background:var(--cream);color:var(--ink);border-radius:18px;padding:16px;text-align:left;margin:8px 0 14px;
+         box-shadow:0 12px 30px rgba(0,0,0,.5);animation:pop .5s cubic-bezier(.2,1.5,.4,1)}
+  .prize h2{font-family:Georgia,serif;margin:.1em 0 .35em;font-size:1.55rem}
+  .prize .emo{float:right;font-size:2.6rem}
+  .prize .tag{display:inline-block;font-size:.75rem;font-weight:800;border-radius:999px;padding:3px 9px;margin:0 4px 6px 0;background:#eef1f6;color:#374151}
+  .prize .tag.pp{background:#1f3a8a;color:#fff}
+  .prize .tag.dom{background:#16a34a;color:#fff}
+  .prize .row{margin:6px 0;font-size:.95rem;line-height:1.4}
+  .msg{width:100%;min-height:130px;border-radius:12px;border:2px solid var(--gold);padding:10px 12px;font:inherit;font-size:.98rem;line-height:1.4;
+       color:var(--ink);background:var(--cream);resize:none;margin-bottom:6px}
+  .ious{background:rgba(255,255,255,.06);border:1px dashed rgba(245,197,66,.6);border-radius:12px;padding:10px 12px;margin:10px 0;text-align:left;font-size:.95rem}
+  .ious b{color:var(--gold)}
+  .confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:5;pointer-events:none;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+  .sound{position:fixed;top:10px;right:10px;z-index:9;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;
+         padding:6px 10px;font-size:.9rem}
+</style>
+</head>
+<body>
+<button class="sound" id="soundBtn" onclick="toggleSound()">🔊</button>
+<main>
+
+<!-- INTRO -->
+<section id="s-intro">
+  <div class="logo">DEAL<br><span style="font-size:1.3rem">or</span><br>NO DEAL<small>NEW YEAR'S EDITION</small></div>
+  <p class="sub">💼 <b>Robert</b> is taking you away for <b>New Year's</b>.<br>He's made the plans… but he's giving <b>you</b> a say.</p>
+  <div class="panel">
+    Six cases. <b>Six destinations.</b> One of them is yours.<br><br>
+    Open cases to knock destinations off the board. But be warned:<br>
+    <b>the Banker is Mr. Grey</b>, and he likes to make offers. 😏<br><br>
+    Leaving Tampa early <b>Wednesday, Dec 30</b>.
+  </div>
+  <p class="hint">🔊 Turn your sound on.</p>
+  <button class="btn" onclick="start()">Let's play! 💼</button>
+</section>
+
+<!-- PHOTO -->
+<section id="s-photo" class="hidden">
+  <div class="logo" style="font-size:1.7rem">Our contestant!</div>
+  <p class="sub">Every contestant needs a headshot. 📸<br>(It stays on your phone. Nothing is uploaded.)</p>
+  <div class="avatar" id="avatarBig">🙂</div>
+  <input class="file" type="file" id="selfie" accept="image/*" capture="user" onchange="gotPhoto(this)">
+  <input class="file" type="file" id="library" accept="image/*" onchange="gotPhoto(this)">
+  <div>
+    <button class="btn" onclick="document.getElementById('selfie').click()">📸 Take a selfie</button><br>
+    <button class="btn ghost" onclick="document.getElementById('library').click()">🖼️ Choose a photo</button>
+  </div>
+  <button class="btn" id="photoNext" onclick="toBoard()" style="margin-top:14px">Skip, let's go ▶</button>
+</section>
+
+<!-- BOARD -->
+<section id="s-board" class="hidden">
+  <div class="mycase" id="myCaseChip" style="display:none"><span class="mini" id="chipFace">🙂</span><span id="chipText"></span></div>
+  <div class="status" id="status"></div>
+  <div class="cases" id="cases"></div>
+  <div class="board" id="board"></div>
+  <p class="fine" id="kissLine"></p>
+</section>
+
+<!-- BANKER -->
+<section id="s-banker" class="hidden">
+  <div id="ringing">
+    <div class="phone">☎️</div>
+    <p class="sub"><b style="color:var(--gold)">The Banker is calling…</b></p>
+  </div>
+  <div id="offerWrap" class="hidden">
+    <div class="grey">
+      <svg width="130" height="160" viewBox="0 0 130 160"><g fill="#2b2f36">
+        <ellipse cx="65" cy="42" rx="25" ry="29"/><path d="M8 160 C10 110 30 88 65 86 C100 88 120 110 122 160Z"/></g>
+        <path d="M65 88 L58 100 L65 140 L72 100Z" fill="#8a8f98"/><path d="M52 86 L65 100 L78 86" fill="none" stroke="#e6e9ee" stroke-width="5"/></svg>
+    </div>
+    <div class="quote" id="greyQuote">“Mr. Grey will see you now.”</div>
+    <div class="offer" id="offerCard"></div>
+    <div class="status" style="font-weight:800;font-size:1.25rem">Pamela… <span style="color:var(--gold)">Deal… or No Deal?</span></div>
+    <button class="btn deal" onclick="deal()">DEAL ✅</button>
+    <button class="btn nodeal" onclick="noDeal()">NO DEAL ❌</button>
+  </div>
+</section>
+
+<!-- FINAL SWAP -->
+<section id="s-swap" class="hidden">
+  <div class="logo" style="font-size:1.6rem">Two cases left!</div>
+  <p class="sub" id="swapText"></p>
+  <div class="cases" id="swapCases" style="grid-template-columns:1fr 1fr"></div>
+  <button class="btn" onclick="finalOpen(false)">Keep my case 💼</button>
+  <button class="btn ghost" onclick="finalOpen(true)">Swap cases 🔄</button>
+</section>
+
+<!-- WIN -->
+<section id="s-win" class="hidden">
+  <div class="stage">
+    <div class="spot"></div>
+    <div class="contestant">
+      <div class="head" id="winHead">🙂</div>
+      <div class="body" style="z-index:1"><div class="arm l"></div><div class="arm r"></div><div class="dress"></div><div class="leg l"></div><div class="leg r"></div></div>
+    </div>
+  </div>
+  <div class="banner" id="winBanner"></div>
+  <div id="prizeCard"></div>
+  <div class="ious hidden" id="ious"></div>
+  <p class="hint" style="margin:12px 0 6px">💌 Your message to Robert, ready to send:</p>
+  <textarea id="msg" class="msg" readonly></textarea>
+  <button class="btn" style="font-size:1.25rem;padding:16px 20px;width:88%;white-space:nowrap" onclick="share()">💌 Share with Robert</button><br>
+  <button class="btn ghost" style="font-size:.88rem;padding:9px 14px;white-space:nowrap" onclick="copyMsg()">📋 Copy message <span style="opacity:.75">(if Share doesn't work)</span></button>
+  <p class="fine" id="copied"></p>
+  <div id="redo" style="margin-top:14px"></div>
+</section>
+
+</main>
+
+<script>
+/* ---------------- content ---------------- */
+const NAME = "Pamela";
+const DEST = {
+  cayman: { name:"Grand Cayman", emoji:"🏝️", pp:true, short:"Cayman",
+    weather:"☀️ ~80°F and sunny", flight:"✈️ ~2 hr nonstop from Tampa",
+    nye:"🎆 Fireworks over Seven Mile Beach, or a midnight fireworks sail",
+    signature:"🐠 Swim with the stingrays at Stingray City", audio:"win_cayman" },
+  lagos: { name:"Lagos, Portugal", emoji:"🇵🇹", pp:true, short:"Portugal",
+    weather:"🌤️ ~61°F, sunny days, cool nights", flight:"✈️ Overnight via Lisbon or London; land Dec 31",
+    nye:"🎆 A concert in town and fireworks at midnight", signature:"🛶 Kayak into the Benagil sea caves",
+    stay:"🏡 Our own condo in Lagos", audio:"win_lagos" },
+  pr: { name:"San Juan, Puerto Rico", emoji:"🇵🇷", pp:false, short:"Puerto Rico",
+    weather:"☀️ ~82°F, beach weather", flight:"✈️ ~3 hr nonstop from Tampa",
+    nye:"🎆 Fireworks over the Old San Juan harbor", signature:"🏰 Old San Juan's forts and cobblestone streets", audio:"win_pr" },
+  keywest: { name:"Key West", emoji:"🐓", pp:false, short:"Key West",
+    weather:"🌴 ~78°F", flight:"✈️ ~1 hr nonstop (or a road trip down US-1)",
+    nye:"👠 A drag queen lowered in a giant red high heel, plus the conch-shell drop", signature:"🌅 Sunset at Mallory Square", audio:"win_keywest" },
+  vegas: { name:"Las Vegas", emoji:"🎰", pp:false, short:"Vegas",
+    weather:"🧥 ~57°F days, chilly nights", flight:"✈️ ~5 hr nonstop from Tampa",
+    nye:"🎆 The Strip becomes a street party, with fireworks at midnight", signature:"🔮 A show at the Sphere", audio:"win_vegas" },
+  quebec: { name:"Québec City", emoji:"❄️", pp:true, short:"Québec",
+    weather:"🧣 ~20°F and snowy", flight:"✈️ ~6 hr with one stop",
+    nye:"🎆 A free party on the Grande Allée, with fireworks at midnight", signature:"🎄 Christmas lights in Old Québec and the toboggan run at the Château Frontenac", audio:"win_quebec" },
+};
+const ORDER = ["cayman","lagos","pr","keywest","vegas","quebec"];       // board order
+const PREFERRED = ["lagos","cayman"];                                   // Mr. Grey's favorites (never knocked out)
+const ELIM_ORDER = ["vegas","quebec","keywest","pr"];                   // knocked out first → last
+const PERKS = [
+  "He'll handle every detail. You just pack. 🧳",
+  "…plus champagne at midnight, on him. 🍾",
+  "…plus a couples' massage. And a grey silk tie. 👔",
+];
+const PRICES = ["💋 1 kiss","💋 3 kisses","🙈 A blindfold (Mr. Grey's choice)","🥐 Breakfast in bed, served by you","🗺️ You plan a whole day of the trip"];
+const TOPIC = "nye-dond-rh-b7e41c9a2f";
+
+/* ---------------- state ---------------- */
+let S;
+function fresh(){ return { mine:null, cases:{}, opened:[], round:0, toOpen:0, offerDest:null, result:null, how:"", ious: S ? S.ious : [] }; }
+let photo = null, soundOn = true;
+
+/* ---------------- audio (one element, unlocked on first tap for iOS) ---------------- */
+const AU = new Audio(); AU.preload = "auto";
+let AC = null;
+function unlock(){
+  try{ AU.src = "audio/pick.mp3"; AU.volume = 0; AU.play().then(()=>{AU.pause(); AU.volume = 1;}).catch(()=>{}); }catch(e){}
+  try{ AC = AC || new (window.AudioContext||window.webkitAudioContext)(); if (AC.state==="suspended") AC.resume(); }catch(e){}
+}
+function say(name, delay=0){ if(!soundOn) return; setTimeout(()=>{ try{ AU.pause(); AU.src = "audio/"+name+".mp3"; AU.currentTime=0; AU.volume=1; AU.play().catch(()=>{}); }catch(e){} }, delay); }
+function tone(freqs, dur, when=0, type="sine", vol=.15){
+  if(!soundOn||!AC) return;
+  freqs.forEach(f=>{ const o=AC.createOscillator(), g=AC.createGain(); o.type=type; o.frequency.value=f;
+    g.gain.setValueAtTime(0,AC.currentTime+when); g.gain.linearRampToValueAtTime(vol,AC.currentTime+when+.02);
+    g.gain.linearRampToValueAtTime(0,AC.currentTime+when+dur); o.connect(g).connect(AC.destination); o.start(AC.currentTime+when); o.stop(AC.currentTime+when+dur+.05); });
+}
+function ringRing(){ for(let i=0;i<2;i++){ tone([440,480],.4,i*.9,"sine",.12); tone([440,480],.4,i*.9+.45,"sine",.12); } }
+function fanfare(){ [[523],[659],[784],[1047,784,659]].forEach((f,i)=>tone(f,i==3?.9:.18,i*.18,"triangle",.14)); }
+function thud(){ tone([110],.25,0,"square",.08); }
+function toggleSound(){ soundOn=!soundOn; document.getElementById("soundBtn").textContent = soundOn?"🔊":"🔇"; if(!soundOn) AU.pause(); }
+
+/* ---------------- flow ---------------- */
+function go(id){ for (const s of document.querySelectorAll("main > section")) s.classList.add("hidden");
+  document.getElementById("s-"+id).classList.remove("hidden"); window.scrollTo({top:0,behavior:"smooth"}); }
+function start(){ unlock(); say("intro"); S = fresh(); go("photo"); }
+function setFace(el){ if(photo){ el.style.backgroundImage=`url(${photo})`; el.textContent=""; } else { el.style.backgroundImage=""; el.textContent="🙂"; } }
+function gotPhoto(inp){
+  const f = inp.files && inp.files[0]; if(!f) return;
+  const img = new Image(), url = URL.createObjectURL(f);
+  img.onload = ()=>{ const c=document.createElement("canvas"), n=360, s=Math.min(img.width,img.height);
+    c.width=c.height=n; c.getContext("2d").drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,n,n);
+    photo = c.toDataURL("image/jpeg",.85); URL.revokeObjectURL(url);
+    setFace(document.getElementById("avatarBig")); document.getElementById("photoNext").textContent="Looking good! Next ▶"; };
+  img.src = url;
+}
+function toBoard(){
+  setFace(document.getElementById("chipFace"));
+  // assign: the remaining 6 cases get destinations lazily; we only fix which case is hers when picked
+  S.round = 0; S.toOpen = 0; renderBoard(); go("board");
+  setStatus(`${NAME}, <b>pick your case.</b> It's yours to keep… unless you decide otherwise.`);
+  say("pick", 200);
+}
+function setStatus(h){ document.getElementById("status").innerHTML = h; }
+function remainingDest(){ return ORDER.filter(d=>!S.opened.includes(d)); }
+function renderBoard(){
+  const cs = document.getElementById("cases");
+  cs.innerHTML = [1,2,3,4,5,6].map(n=>{
+    if (S.cases[n]) { const d=DEST[S.cases[n]]; return `<div class="case opened"><span class="e">${d.emoji}</span>${d.short}<br>✗</div>`; }
+    if (n===S.mine) return `<button class="case mine" disabled><span class="n">${n}</span></button>`;
+    return `<button class="case" onclick="tapCase(${n})"><span class="n">${n}</span></button>`;
+  }).join("");
+  document.getElementById("board").innerHTML = ORDER.map(k=>{ const d=DEST[k];
+    return `<div class="dest ${S.opened.includes(k)?'out':''}">${d.emoji} ${d.short}<span class="p">${d.pp?'🛂 Passport':'🇺🇸 Domestic'}</span></div>`; }).join("");
+  const chip = document.getElementById("myCaseChip");
+  if (S.mine){ chip.style.display="inline-flex"; document.getElementById("chipText").innerHTML = `${NAME}'s case: <b>#${S.mine}</b>`; }
+  document.getElementById("kissLine").innerHTML = S.ious.length ? `💋 Kiss Deficit: <b>${S.ious.length}</b> IOU${S.ious.length>1?"s":""}` : "";
+}
+function tapCase(n){
+  if (S.mine===null){ S.mine=n; S.round=1; S.toOpen=2; renderBoard();
+    setStatus(`Case <b>#${n}</b> is yours. Now open <b>2 cases</b> to knock destinations off the board.`); thud(); return; }
+  if (S.toOpen<=0) return;
+  const d = ELIM_ORDER.find(k=>!S.opened.includes(k));        // Mr. Grey quietly protects his favorites
+  S.cases[n] = d; S.opened.push(d); S.toOpen--; thud(); renderBoard();
+  const left = S.toOpen;
+  setStatus(`Case #${n}: <b>${DEST[d].emoji} ${DEST[d].name}</b> is off the board!` + (left?` Open <b>${left}</b> more.`:""));
+  if (!left) setTimeout(bankerCall, 1300);
+}
+function bankerCall(){
+  if (S.opened.length >= 4) return toSwap();
+  go("banker"); document.getElementById("ringing").classList.remove("hidden"); document.getElementById("offerWrap").classList.add("hidden");
+  ringRing(); say("banker", 1900);
+  setTimeout(()=>{
+    const r = S.round;                                         // 1,2,3
+    S.offerDest = PREFERRED[(r+1)%2];                          // alternates Lagos/Cayman
+    const d = DEST[S.offerDest];
+    document.getElementById("greyQuote").textContent = r===1 ? "“Mr. Grey will see you now.”" : "“The Banker doesn't negotiate… except with you.”";
+    say(r===1 ? "grey_hello" : "grey_offer");
+    document.getElementById("offerCard").innerHTML = `<div class="k">The Banker's offer · round ${r}</div>
+      <h2>${d.emoji} New Year's in ${d.name}</h2>
+      <div>${d.pp?'🛂 Passport required':'🇺🇸 Domestic'} · ${d.weather}</div>
+      <div class="perk">${PERKS.slice(0,r).join("<br>")}</div>`;
+    document.getElementById("ringing").classList.add("hidden"); document.getElementById("offerWrap").classList.remove("hidden");
+  }, 3600);
+}
+function deal(){ say("grey_deal"); S.result = S.offerDest; S.how = `took Mr. Grey's deal in round ${S.round}`; setTimeout(win, 1800); }
+function noDeal(){
+  say("grey_laters"); S.round++; S.toOpen = 1; go("board"); renderBoard();
+  setStatus(`<b>No Deal!</b> 😤 Open <b>1 more case</b>.`);
+}
+function toSwap(){
+  const left = remainingDest();                               // exactly the two favorites
+  const other = [1,2,3,4,5,6].find(n=>n!==S.mine && !S.cases[n]);
+  S.otherCase = other;
+  S.mineDest = left[Math.random()<.5?0:1]; S.otherDest = left.find(k=>k!==S.mineDest);
+  document.getElementById("swapText").innerHTML =
+    `Still on the board: <b>${DEST[left[0]].emoji} ${DEST[left[0]].name}</b> and <b>${DEST[left[1]].emoji} ${DEST[left[1]].name}</b>.<br>
+     Keep your case <b>#${S.mine}</b>, or swap it for case <b>#${other}</b>?`;
+  document.getElementById("swapCases").innerHTML =
+    `<div class="case mine"><span class="n">${S.mine}</span></div><div class="case"><span class="n">${other}</span></div>`;
+  go("swap"); say("pick");
+}
+function finalOpen(swap){
+  S.result = swap ? S.otherDest : S.mineDest;
+  S.how = swap ? `swapped for case #${S.otherCase}` : `kept case #${S.mine} all the way`;
+  win();
+}
+function win(){
+  const d = DEST[S.result];
+  setFace(document.getElementById("winHead"));
+  document.getElementById("winBanner").textContent = `${NAME}, you've just won…`;
+  document.getElementById("prizeCard").innerHTML = "";
+  go("win"); fanfare(); say(d.audio, 900); confetti();
+  setTimeout(()=>{
+    document.getElementById("winBanner").innerHTML = `🎉 New Year's Eve in <b>${d.name}</b>! 🎉`;
+    document.getElementById("prizeCard").innerHTML = `<div class="prize"><span class="emo">${d.emoji}</span>
+      <span class="tag ${d.pp?'pp':'dom'}">${d.pp?'🛂 Passport required':'🇺🇸 Domestic, no passport'}</span>
+      <h2>New Year's in ${d.name}</h2>
+      <div class="row">${d.weather}</div><div class="row">${d.flight}</div>
+      ${d.stay?`<div class="row">${d.stay}</div>`:""}
+      <div class="row">${d.nye}</div><div class="row">${d.signature}</div>
+      <div class="row" style="color:#6b7280;font-size:.85rem">🗓️ Leaving Tampa early Wed, Dec 30</div></div>`;
+    confetti();
+  }, 3400);
+  const iou = document.getElementById("ious");
+  if (S.ious.length){ iou.classList.remove("hidden");
+    iou.innerHTML = `🎟️ <b>Your IOUs to Robert</b> (redeemable on the trip):<br>` + S.ious.map(x=>"• "+x).join("<br>"); }
+  else iou.classList.add("hidden");
+  document.getElementById("msg").value = summary(); document.getElementById("copied").textContent="";
+  const next = PRICES[Math.min(S.ious.length, PRICES.length-1)];
+  document.getElementById("redo").innerHTML = `<p class="hint">Not feeling it? You can play again… for a price. 😏<br>Your next do-over costs: <b style="color:var(--gold)">${next}</b></p>
+    <button class="btn ghost" onclick="redo()">Do-over (${next})</button>`;
+  post();
+}
+function redo(){
+  const price = PRICES[Math.min(S.ious.length, PRICES.length-1)];
+  if (!confirm(`Play again?\nThis do-over costs you: ${price}`)) return;
+  S.ious.push(price); const keep = S.ious; S = fresh(); S.ious = keep; toBoard();
+}
+function summary(){
+  const d = DEST[S.result];
+  let t = `💼 Deal or No Deal: I won New Year's Eve in ${d.name} ${d.emoji}! (I ${S.how}.)`;
+  if (S.ious.length) t += `\n🎟️ IOUs for my ${S.ious.length} do-over${S.ious.length>1?"s":""}: ` + S.ious.join(", ") + ".";
+  return t;
+}
+function post(){ try{ fetch("https://ntfy.sh/"+TOPIC,{method:"POST",body:summary(),headers:{"Title":"NYE Deal or No Deal: she picked!","Tags":"briefcase"}}).catch(()=>{}); }catch(e){} }
+async function share(){
+  const text = summary();
+  try { if (navigator.share) { await navigator.share({ text }); return; } } catch(e) { if (e && e.name==="AbortError") return; }
+  copyMsg();
+}
+async function copyMsg(){
+  const t = document.getElementById("msg");
+  try { await navigator.clipboard.writeText(t.value); }
+  catch(e) { t.focus(); t.select(); t.setSelectionRange(0,99999); try{ document.execCommand("copy"); }catch(_){} }
+  document.getElementById("copied").textContent = "Copied! Paste it in a text to Robert 💌";
+}
+function confetti(){
+  const colors=["#f5c542","#fff8ea","#d8343f","#28a865","#9aa6b8"];
+  for(let i=0;i<90;i++){ const c=document.createElement("div"); c.className="confetti";
+    c.style.left=Math.random()*100+"vw"; c.style.background=colors[i%colors.length];
+    c.style.animationDuration=(2+Math.random()*2.5)+"s"; c.style.animationDelay=(Math.random()*.7)+"s";
+    document.body.appendChild(c); setTimeout(()=>c.remove(),5800); }
+}
+</script>
+</body>
+</html>
